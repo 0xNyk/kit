@@ -12,6 +12,7 @@ import type {
     SolanaRpcResponse,
     TokenBalance,
     TransactionError,
+    TransactionId,
     TransactionSignature,
     TransactionStatus,
 } from '@solana/rpc-types';
@@ -1599,5 +1600,33 @@ void (async () => {
         .subscribe({ abortSignal: new AbortController().signal });
     for await (const notification of notifications) {
         notification.value.block?.numRewardPartitions satisfies bigint | undefined;
+    }
+})();
+
+// [DESCRIBE] ID-only block notifications.
+void (async () => {
+    const abortSignal = new AbortController().signal;
+    const withRewards = await rpcSubscriptions
+        .blockNotifications('all', { transactionDetails: 'ids' })
+        .subscribe({ abortSignal });
+    for await (const { value } of withRewards) {
+        if (value.block) {
+            value.block.transactionIds satisfies readonly TransactionId[];
+            value.block.rewards satisfies readonly Reward[];
+            // @ts-expect-error ID-only responses omit signatures.
+            value.block.signatures;
+        }
+    }
+    const withoutRewards = await rpcSubscriptions
+        .blockNotifications('all', { maxSupportedTransactionVersion: 2, showRewards: false, transactionDetails: 'ids' })
+        .subscribe({ abortSignal });
+    for await (const { value } of withoutRewards) {
+        if (value.block) {
+            value.block.transactionIds satisfies readonly TransactionId[];
+            // @ts-expect-error Rewards were explicitly disabled.
+            value.block.rewards;
+            // @ts-expect-error ID-only responses omit full transactions.
+            value.block.transactions;
+        }
     }
 })();
