@@ -280,18 +280,20 @@ export type BlockNotificationsApi = {
      */
     blockNotifications(
         filter: BlockNotificationsFilter,
-        // transactionDetails=ids, rewards=false, encoding + maxSupportedTransactionVersion irrelevant
+        // transactionDetails=ids, showRewards=missing/false, encoding + maxSupportedTransactionVersion irrelevant
         config: BlockNotificationsCommonConfig &
             Readonly<{
                 encoding?: BlockNotificationsEncoding;
                 maxSupportedTransactionVersion?: BlockNotificationsMaxSupportedTransactionVersion;
-                showRewards: false;
+                showRewards?: false;
                 transactionDetails: 'ids';
             }>,
     ): SolanaRpcResponse<
         BlockNotificationsNotificationBase &
             Readonly<{
-                block: (BlockNotificationsNotificationBlock & BlockNotificationsNotificationBlockWithTransactionIds) | null;
+                block:
+                    | (BlockNotificationsNotificationBlock & BlockNotificationsNotificationBlockWithTransactionIds)
+                    | null;
             }>
     >;
     /**
@@ -309,12 +311,12 @@ export type BlockNotificationsApi = {
      */
     blockNotifications(
         filter: BlockNotificationsFilter,
-        // transactionDetails=ids, rewards=missing/true, encoding + maxSupportedTransactionVersion irrelevant
+        // transactionDetails=ids, showRewards=true, encoding + maxSupportedTransactionVersion irrelevant
         config: BlockNotificationsCommonConfig &
             Readonly<{
                 encoding?: BlockNotificationsEncoding;
                 maxSupportedTransactionVersion?: BlockNotificationsMaxSupportedTransactionVersion;
-                showRewards?: true;
+                showRewards: true;
                 transactionDetails: 'ids';
             }>,
     ): SolanaRpcResponse<
