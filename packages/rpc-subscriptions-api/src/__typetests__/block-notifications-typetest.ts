@@ -1613,7 +1613,7 @@ void (async () => {
         if (value.block) {
             value.block.transactionIds satisfies readonly TransactionId[];
             // @ts-expect-error Agave omits rewards unless explicitly requested.
-            value.block.rewards;
+            void value.block.rewards;
         }
     }
     const withRewards = await rpcSubscriptions
@@ -1624,7 +1624,7 @@ void (async () => {
             value.block.transactionIds satisfies readonly TransactionId[];
             value.block.rewards satisfies readonly Reward[];
             // @ts-expect-error ID-only responses omit signatures.
-            value.block.signatures;
+            void value.block.signatures;
         }
     }
     const withoutRewards = await rpcSubscriptions
@@ -1634,9 +1634,9 @@ void (async () => {
         if (value.block) {
             value.block.transactionIds satisfies readonly TransactionId[];
             // @ts-expect-error Rewards were explicitly disabled.
-            value.block.rewards;
+            void value.block.rewards;
             // @ts-expect-error ID-only responses omit full transactions.
-            value.block.transactions;
+            void value.block.transactions;
         }
     }
 })();
