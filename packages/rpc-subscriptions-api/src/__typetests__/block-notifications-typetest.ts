@@ -1606,8 +1606,18 @@ void (async () => {
 // [DESCRIBE] ID-only block notifications.
 void (async () => {
     const abortSignal = new AbortController().signal;
-    const withRewards = await rpcSubscriptions
+    const defaults = await rpcSubscriptions
         .blockNotifications('all', { transactionDetails: 'ids' })
+        .subscribe({ abortSignal });
+    for await (const { value } of defaults) {
+        if (value.block) {
+            value.block.transactionIds satisfies readonly TransactionId[];
+            // @ts-expect-error Agave omits rewards unless explicitly requested.
+            value.block.rewards;
+        }
+    }
+    const withRewards = await rpcSubscriptions
+        .blockNotifications('all', { showRewards: true, transactionDetails: 'ids' })
         .subscribe({ abortSignal });
     for await (const { value } of withRewards) {
         if (value.block) {
